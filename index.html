@@ -1,0 +1,804 @@
+<title>ScholarCheck</title>
+<meta name="claude:search" content="A plain-language guide to central government scholarships and schemes in India. Answer a short form about community category, course level, marks and family income to see which schemes you appear eligible for, with step by step instructions to apply on the National Scholarship Portal. White, mobile-first checker with expandable scheme cards. Also known as a scholarship eligibility checker or NSP guide.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one narrow reading column; a form on top, results as expandable cards beneath it.
+   Palette: white ground, ink navy text, one blue accent, separate status colours for eligibility.
+   This is a deliberate single light look. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --panel: #f6f8fc;
+  --ink: #14213d;
+  --muted: #5a6780;
+  --line: #dde3ee;
+  --accent: #1f55c4;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8effc;
+  --good: #176b42;
+  --good-soft: #e3f5ea;
+  --warn: #8a5a00;
+  --warn-soft: #fdf1d6;
+  --bad: #a3322b;
+  --bad-soft: #fce8e6;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 0 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px 10px; border-bottom: 1px solid var(--line); }
+.brand { font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; }
+.brand span { color: var(--accent); }
+nav { display: flex; gap: 6px; }
+nav a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 0.95rem; padding: 8px 12px; border-radius: 8px; }
+nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+
+.intro { padding-block: 22px 6px; display: grid; gap: 10px; }
+.intro h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); letter-spacing: -0.02em; }
+.intro p { color: var(--muted); max-width: 60ch; }
+.draft { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; }
+
+form { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 16px; display: grid; gap: 16px; }
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+label { font-weight: 600; font-size: 0.92rem; }
+.hint { color: var(--muted); font-size: 0.82rem; }
+select, input[type="number"], input[type="search"] {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 44px;
+}
+.more { border-top: 1px solid var(--line); padding-top: 12px; }
+.more > summary { cursor: pointer; font-weight: 600; color: var(--accent); padding-block: 4px 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button, .btn {
+  font: inherit; font-weight: 600; border-radius: 10px; min-height: 44px; padding: 10px 18px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; display: inline-flex; align-items: center;
+}
+button.ghost { background: transparent; color: var(--accent); }
+.example-note { font-size: 0.85rem; color: var(--muted); }
+
+#results { margin-top: 28px; display: grid; gap: 14px; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.summary h2 { font-size: 1.25rem; width: 100%; }
+.pill { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.pill.yes, .badge.yes { background: var(--good-soft); color: var(--good); }
+.pill.maybe, .badge.maybe { background: var(--warn-soft); color: var(--warn); }
+.pill.no, .badge.no { background: var(--bad-soft); color: var(--bad); }
+.notice { background: var(--accent-soft); color: var(--ink); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; }
+.group { font-size: 1rem; color: var(--muted); margin-top: 10px; }
+.stack { display: grid; gap: 10px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.card summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.card summary::-webkit-details-marker { display: none; }
+.card summary::after { content: "+"; font-family: var(--font-head); font-size: 1.3rem; color: var(--muted); margin-left: 4px; line-height: 1; }
+.card[open] summary::after { content: "\2212"; }
+.sum-main { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.sum-main h3 { font-size: 1.05rem; }
+.meta { color: var(--muted); font-size: 0.85rem; }
+.badge { font-size: 0.78rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.body { padding: 4px 16px 18px; display: grid; gap: 14px; border-top: 1px solid var(--line); }
+.body h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 12px; }
+.body ul, .body ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+ul.rules { list-style: none; padding-left: 0; }
+ul.rules li { display: flex; gap: 10px; align-items: baseline; }
+.st { flex: none; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; min-width: 58px; text-align: center; background: var(--accent-soft); color: var(--accent); }
+.pass .st { background: var(--good-soft); color: var(--good); }
+.fail .st { background: var(--bad-soft); color: var(--bad); }
+.unknown .st { background: var(--warn-soft); color: var(--warn); }
+.notes { color: var(--muted); font-size: 0.9rem; }
+.fold { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.fold > summary { padding: 12px 16px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.fold > .stack { padding: 0 12px 12px; }
+
+.filters { display: grid; gap: 10px; margin-block: 16px; }
+@media (min-width: 560px) { .filters { grid-template-columns: 2fr 1fr; } }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; display: grid; gap: 6px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Scholar<span>Check</span></div>
+    <nav aria-label="Main">
+      <a href="#schemes" id="nav-schemes">All scholarships</a>
+      <a href="#check" id="nav-check">Scholarship checker</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-check" hidden>
+      <div class="intro">
+        <h1>Scholarship checker</h1>
+        <p>Answer a few questions. You get the schemes you appear to qualify for, the rules in plain words, and the steps to apply.</p>
+        <p class="draft">Draft data. The rules are summarised and still need a line-by-line check against each official guideline. Confirm on scholarships.gov.in before you apply.</p>
+      </div>
+
+      <form id="check-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="category">Community category</label>
+            <select id="category">
+              <option value="">Select</option>
+              <option value="GEN">General</option>
+              <option value="SC">SC (Scheduled Caste)</option>
+              <option value="ST">ST (Scheduled Tribe)</option>
+              <option value="OBC">OBC (Other Backward Classes)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="minority">Notified minority community</label>
+            <select id="minority">
+              <option value="no">No</option>
+              <option value="yes">Yes: Muslim, Christian, Sikh, Buddhist, Jain or Parsi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="level">Course level you are in or joining</label>
+            <select id="level">
+              <option value="">Select</option>
+              <option value="class9_10">Class 9 or 10</option>
+              <option value="class11_12">Class 11 or 12</option>
+              <option value="ug">Undergraduate (degree or diploma)</option>
+              <option value="pg">Postgraduate</option>
+              <option value="research">MPhil or PhD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender">
+              <option value="">Select</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="income">Family income per year (₹)</label>
+            <input id="income" type="number" inputmode="numeric" min="0" step="1000" placeholder="e.g. 240000">
+            <span class="hint">Total income of all earning family members, as on your income certificate.</span>
+          </div>
+          <div class="field">
+            <label for="marks">Marks in your last exam (%)</label>
+            <input id="marks" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="e.g. 72">
+            <span class="hint">Class 8 for Class 9 applicants, Class 12 for college applicants.</span>
+          </div>
+          <div class="field">
+            <label for="pct80">Class 12 score above the 80th percentile of your stream</label>
+            <select id="pct80">
+              <option value="">Not sure</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+            <span class="hint">Your board publishes the cut-off each year.</span>
+          </div>
+          <div class="field">
+            <label for="technical">Professional or technical course</label>
+            <select id="technical">
+              <option value="">Select</option>
+              <option value="yes">Yes: engineering, medicine, law, pharmacy and similar</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="govt">Studying in a government or aided school</label>
+            <select id="govt">
+              <option value="">Select</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="more">
+          <summary>More questions (answer only if they apply to you)</summary>
+          <div class="grid">
+            <div class="field">
+              <label for="disability">Disability of 40% or more</label>
+              <select id="disability">
+                <option value="no">No</option>
+                <option value="yes">Yes, with a certificate</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="background">Parent in the armed or central police forces</label>
+              <select id="background">
+                <option value="none">No</option>
+                <option value="exserviceman">Ex-serviceman or widow (Army, Navy, Air Force)</option>
+                <option value="capf">CAPF or Assam Rifles personnel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="domicile">Domicile of Jammu and Kashmir or Ladakh</label>
+              <select id="domicile">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="age">Your age (years)</label>
+              <input id="age" type="number" inputmode="numeric" min="10" max="70" step="1" placeholder="e.g. 19">
+            </div>
+            <div class="field">
+              <label for="science">Taking a BSc or integrated MSc in a basic science</label>
+              <select id="science">
+                <option value="no">No</option>
+                <option value="yes">Yes: physics, chemistry, maths, biology and similar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="top1">In the top 1% of your Class 12 board exam</label>
+              <select id="top1">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="singleGirl">You are the only girl child of your parents</label>
+              <select id="singleGirl">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="abroad">Applying for a master's or PhD at a foreign university</label>
+              <select id="abroad">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button type="submit" id="go">Check my eligibility</button>
+          <button type="button" class="ghost" id="clear">Clear answers</button>
+        </div>
+        <p class="example-note" id="example-note">These are example answers. Change them to yours and press Check.</p>
+      </form>
+
+      <div id="results" aria-live="polite"></div>
+    </section>
+
+    <section id="view-schemes">
+      <div class="intro">
+        <h1>All central scholarships and schemes</h1>
+        <p>Every scheme in this guide, with its rules and how to apply. Open a card to read it.</p>
+        <div><a class="btn" href="#check">Check which ones you qualify for</a></div>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label for="qtext">Search</label>
+          <input id="qtext" type="search" placeholder="Name, ministry or keyword">
+        </div>
+        <div class="field">
+          <label for="lvl">Level</label>
+          <select id="lvl">
+            <option value="">All levels</option>
+            <option value="class9_10">Class 9 or 10</option>
+            <option value="class11_12">Class 11 or 12</option>
+            <option value="ug">Undergraduate</option>
+            <option value="pg">Postgraduate</option>
+            <option value="research">MPhil or PhD</option>
+          </select>
+        </div>
+      </div>
+      <div class="stack" id="list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Not an official government website. ScholarCheck does not store your answers; the check runs in your browser.</p>
+    <p>Rules, income limits and dates change every year. The official portal is <a href="https://scholarships.gov.in" rel="noopener">scholarships.gov.in</a>.</p>
+  </footer>
+</div>
+
+<script>
+const LEVELS = { class9_10: "Class 9-10", class11_12: "Class 11-12", ug: "Undergraduate", pg: "Postgraduate", research: "MPhil / PhD" };
+const POST = ["class11_12", "ug", "pg", "research"];
+const ALLLV = ["class9_10", "class11_12", "ug", "pg", "research"];
+const NSP = "https://scholarships.gov.in";
+
+const NSP_STEPS = [
+  "Open scholarships.gov.in and choose Register. Use a mobile number linked to your Aadhaar.",
+  "Save the Application ID and password you receive, then log in.",
+  "Open the Fresh Application form for this scheme. Choose Renewal only if you received it last year.",
+  "Fill in personal, course and bank details. The bank account must be in your own name and linked to Aadhaar.",
+  "Upload the documents listed below and submit the form.",
+  "Save the acknowledgement. Your institute and the nodal officer verify the form, so track its status on the portal."
+];
+
+const SCHEMES = [
+  {
+    id: "pm-usp", name: "PM-USP Central Sector Scholarship (CSSS)", ministry: "Department of Higher Education",
+    rules: [
+      { f: "level", op: "in", v: ["ug", "pg"], text: "In a regular full-time degree or postgraduate course" },
+      { f: "pct80", op: "eq", v: "yes", text: "Class 12 score above the 80th percentile of your stream" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" }
+    ],
+    notes: ["This is a merit-based scheme, so you can hold only one merit-based scholarship at a time.", "Renewal each year depends on passing your exams and attending classes."],
+    docs: ["Aadhaar card", "Class 12 marksheet", "Income certificate", "Admission or bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "nmmss", name: "National Means-cum-Merit Scholarship (NMMSS)", ministry: "Department of School Education",
+    rules: [
+      { f: "level", op: "in", v: ["class9_10"], text: "In Class 9 for a fresh application" },
+      { f: "marks", op: "gte", v: { default: 55, SC: 50, ST: 50 }, text: "At least 55% in Class 8 (50% for SC and ST)" },
+      { f: "income", op: "lte", v: 350000, text: "Family income up to ₹3.5 lakh a year" },
+      { f: "govt", op: "eq", v: "yes", text: "Studying in a government or government-aided school" }
+    ],
+    notes: ["You must also qualify your state's scholarship selection test."],
+    docs: ["Aadhaar card", "Class 8 marksheet", "Income certificate", "Caste certificate, if SC or ST", "School bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pre-sc", name: "Pre-Matric Scholarship for SC Students", ministry: "Ministry of Social Justice and Empowerment",
+    rules: [
+      { f: "category", op: "eq", v: "SC", text: "Belongs to a Scheduled Caste" },
+      { f: "level", op: "in", v: ["class9_10"], text: "In Class 9 or 10" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "SC caste certificate", "Income certificate", "Last marksheet", "School bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pre-st", name: "Pre-Matric Scholarship for ST Students", ministry: "Ministry of Tribal Affairs",
+    rules: [
+      { f: "category", op: "eq", v: "ST", text: "Belongs to a Scheduled Tribe" },
+      { f: "level", op: "in", v: ["class9_10"], text: "In Class 9 or 10" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "ST caste certificate", "Income certificate", "Last marksheet", "School bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "minority-pre", name: "Pre-Matric Scholarship for Minorities", ministry: "Ministry of Minority Affairs",
+    rules: [
+      { f: "minority", op: "eq", v: "yes", text: "From a notified minority community" },
+      { f: "level", op: "in", v: ["class9_10"], text: "In Class 9 or 10" },
+      { f: "marks", op: "gte", v: 50, text: "At least 50% in your last exam" },
+      { f: "income", op: "lte", v: 100000, text: "Family income up to ₹1 lakh a year" }
+    ],
+    notes: ["The classes covered have changed in recent years. Read the current notice on the portal."],
+    docs: ["Aadhaar card", "Last marksheet", "Income certificate", "School bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pwd-pre", name: "Pre-Matric Scholarship for Students with Disabilities", ministry: "Department of Empowerment of Persons with Disabilities",
+    rules: [
+      { f: "disability", op: "eq", v: "yes", text: "Disability of 40% or more, with a certificate" },
+      { f: "level", op: "in", v: ["class9_10"], text: "In Class 9 or 10" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: ["Read the current notice for the list of disabilities covered."],
+    docs: ["Aadhaar card", "Disability certificate or UDID card", "Income certificate", "Last marksheet", "School bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "yasasvi", name: "PM-YASASVI for OBC students", ministry: "Ministry of Social Justice and Empowerment",
+    rules: [
+      { f: "category", op: "eq", v: "OBC", text: "Belongs to Other Backward Classes (OBC)" },
+      { f: "level", op: "in", v: ALLLV, text: "In Class 9 or above" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "Caste or community certificate", "Income certificate", "Last marksheet", "Admission or bonafide certificate", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "post-sc", name: "Post-Matric Scholarship for SC Students", ministry: "Ministry of Social Justice and Empowerment",
+    rules: [
+      { f: "category", op: "eq", v: "SC", text: "Belongs to a Scheduled Caste" },
+      { f: "level", op: "in", v: POST, text: "In Class 11 or above" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: ["Covers course fees and a maintenance allowance. Check the current rates on the portal."],
+    docs: ["Aadhaar card", "SC caste certificate", "Income certificate", "Last marksheet", "Admission or bonafide certificate", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "post-st", name: "Post-Matric Scholarship for ST Students", ministry: "Ministry of Tribal Affairs",
+    rules: [
+      { f: "category", op: "eq", v: "ST", text: "Belongs to a Scheduled Tribe" },
+      { f: "level", op: "in", v: POST, text: "In Class 11 or above" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "ST caste certificate", "Income certificate", "Last marksheet", "Admission or bonafide certificate", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "minority-post", name: "Post-Matric Scholarship for Minorities", ministry: "Ministry of Minority Affairs",
+    rules: [
+      { f: "minority", op: "eq", v: "yes", text: "From a notified minority community" },
+      { f: "level", op: "in", v: POST, text: "In Class 11 or above" },
+      { f: "marks", op: "gte", v: 50, text: "At least 50% in your last exam" },
+      { f: "income", op: "lte", v: 200000, text: "Family income up to ₹2 lakh a year" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "Last marksheet", "Income certificate", "Admission or bonafide certificate", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "minority-mcm", name: "Merit-cum-Means Scholarship for Minorities", ministry: "Ministry of Minority Affairs",
+    rules: [
+      { f: "minority", op: "eq", v: "yes", text: "From a notified minority community" },
+      { f: "level", op: "in", v: ["ug", "pg"], text: "In an undergraduate or postgraduate course" },
+      { f: "technical", op: "eq", v: "yes", text: "The course is professional or technical" },
+      { f: "marks", op: "gte", v: 50, text: "At least 50% in your last exam" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "Last marksheet", "Income certificate", "Admission letter", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pwd-post", name: "Post-Matric Scholarship for Students with Disabilities", ministry: "Department of Empowerment of Persons with Disabilities",
+    rules: [
+      { f: "disability", op: "eq", v: "yes", text: "Disability of 40% or more, with a certificate" },
+      { f: "level", op: "in", v: POST, text: "In Class 11 or above" },
+      { f: "income", op: "lte", v: 250000, text: "Family income up to ₹2.5 lakh a year" }
+    ],
+    notes: ["Read the current notice for the courses covered."],
+    docs: ["Aadhaar card", "Disability certificate or UDID card", "Income certificate", "Last marksheet", "Admission or bonafide certificate", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "topclass-sc", name: "Top Class Education for SC Students", ministry: "Ministry of Social Justice and Empowerment",
+    rules: [
+      { f: "category", op: "eq", v: "SC", text: "Belongs to a Scheduled Caste" },
+      { f: "level", op: "in", v: ["ug", "pg"], text: "In an undergraduate or postgraduate course" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" }
+    ],
+    notes: ["Your institution must be on the government's list of notified top institutions."],
+    docs: ["Aadhaar card", "SC caste certificate", "Income certificate", "Admission letter from the institution", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "topclass-st", name: "Top Class Education for ST Students", ministry: "Ministry of Tribal Affairs",
+    rules: [
+      { f: "category", op: "eq", v: "ST", text: "Belongs to a Scheduled Tribe" },
+      { f: "level", op: "in", v: ["ug", "pg"], text: "In an undergraduate or postgraduate course" },
+      { f: "income", op: "lte", v: 600000, text: "Family income up to ₹6 lakh a year" }
+    ],
+    notes: ["Your institution must be on the government's list of notified top institutions."],
+    docs: ["Aadhaar card", "ST caste certificate", "Income certificate", "Admission letter from the institution", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pwd-top", name: "Top Class Education for Students with Disabilities", ministry: "Department of Empowerment of Persons with Disabilities",
+    rules: [
+      { f: "disability", op: "eq", v: "yes", text: "Disability of 40% or more, with a certificate" },
+      { f: "level", op: "in", v: ["ug", "pg"], text: "In an undergraduate or postgraduate course" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" }
+    ],
+    notes: ["Your institution must be on the government's list of notified top institutions."],
+    docs: ["Aadhaar card", "Disability certificate or UDID card", "Income certificate", "Admission letter from the institution", "Fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "nf-st", name: "National Fellowship for ST Students", ministry: "Ministry of Tribal Affairs",
+    rules: [
+      { f: "category", op: "eq", v: "ST", text: "Belongs to a Scheduled Tribe" },
+      { f: "level", op: "in", v: ["research"], text: "Doing an MPhil or PhD" },
+      { f: "income", op: "lte", v: 600000, text: "Family income up to ₹6 lakh a year" }
+    ],
+    notes: ["You need a UGC-NET or equivalent fellowship qualification."],
+    docs: ["Aadhaar card", "ST caste certificate", "Income certificate", "NET or JRF qualification proof", "Research registration letter", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "nf-pwd", name: "National Fellowship for Students with Disabilities", ministry: "Department of Empowerment of Persons with Disabilities",
+    rules: [
+      { f: "disability", op: "eq", v: "yes", text: "Disability of 40% or more, with a certificate" },
+      { f: "level", op: "in", v: ["research"], text: "Doing an MPhil or PhD" },
+      { f: "income", op: "lte", v: 600000, text: "Family income up to ₹6 lakh a year" }
+    ],
+    notes: ["You need a UGC-NET or equivalent fellowship qualification."],
+    docs: ["Aadhaar card", "Disability certificate or UDID card", "Income certificate", "NET or JRF qualification proof", "Research registration letter", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "nos", name: "National Overseas Scholarship", ministry: "Ministry of Social Justice and Empowerment",
+    rules: [
+      { f: "category", op: "eq", v: "SC", text: "Belongs to a Scheduled Caste" },
+      { f: "abroad", op: "eq", v: "yes", text: "Admitted to a master's or PhD course abroad" },
+      { f: "marks", op: "gte", v: 60, text: "At least 60% in your qualifying degree" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" },
+      { f: "age", op: "lte", v: 35, text: "Aged 35 or below" }
+    ],
+    notes: ["Children of landless agricultural labourers and traditional artisans also qualify. This checker does not ask about that yet.", "The number of awards each year is limited."],
+    steps: [
+      "Read the current notice on the Ministry of Social Justice and Empowerment website for dates and the application link.",
+      "Get an admission or offer letter from a foreign university in an eligible course.",
+      "Register and fill the application form on the portal named in the notice.",
+      "Upload the documents listed below.",
+      "Submit the form and save the acknowledgement.",
+      "Watch for the shortlist and interview notice."
+    ],
+    docs: ["Aadhaar card", "Caste certificate", "Income certificate", "Qualifying degree marksheets", "Offer letter from the foreign university", "Passport", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pmss-ex", name: "PM Scholarship for Wards of Ex-Servicemen", ministry: "Ministry of Defence",
+    rules: [
+      { f: "background", op: "eq", v: "exserviceman", text: "Ward or widow of an ex-serviceman" },
+      { f: "level", op: "in", v: ["ug"], text: "In the first year of a degree" },
+      { f: "technical", op: "eq", v: "yes", text: "The course is professional or technical" },
+      { f: "marks", op: "gte", v: 60, text: "At least 60% in Class 12" }
+    ],
+    notes: ["The service record is verified by the Kendriya Sainik Board."],
+    docs: ["Aadhaar card", "Ex-servicemen identity or discharge book copy", "Class 12 marksheet", "Admission letter", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pmss-capf", name: "PM Scholarship for CAPF and Assam Rifles Wards", ministry: "Ministry of Home Affairs",
+    rules: [
+      { f: "background", op: "eq", v: "capf", text: "Ward or widow of CAPF or Assam Rifles personnel" },
+      { f: "level", op: "in", v: ["ug"], text: "In the first year of a degree" },
+      { f: "technical", op: "eq", v: "yes", text: "The course is professional or technical" },
+      { f: "marks", op: "gte", v: 60, text: "At least 60% in Class 12" }
+    ],
+    notes: [],
+    docs: ["Aadhaar card", "Service or pension certificate of the parent", "Class 12 marksheet", "Admission letter", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "pmsss", name: "PMSSS for Jammu, Kashmir and Ladakh students", ministry: "Ministry of Education and AICTE",
+    rules: [
+      { f: "domicile", op: "eq", v: "yes", text: "Domicile of Jammu and Kashmir or Ladakh" },
+      { f: "level", op: "in", v: ["ug"], text: "Joining an undergraduate course outside the region" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" }
+    ],
+    notes: ["Admission goes through a counselling process, so watch for the notice after Class 12 results."],
+    steps: [
+      "Find the current PMSSS notice on AICTE's website and read the dates.",
+      "Register on the PMSSS portal named in the notice.",
+      "Fill in your Class 12 details, domicile and income details.",
+      "Upload the documents listed below.",
+      "Take part in counselling and accept the seat you are allotted.",
+      "Save your registration number and check the portal for updates."
+    ],
+    docs: ["Domicile certificate", "Class 12 marksheet", "Income certificate", "Aadhaar card", "Passport-size photograph"],
+    link: "https://www.aicte-india.org"
+  },
+  {
+    id: "pragati", name: "AICTE Pragati Scholarship for Girls", ministry: "AICTE",
+    rules: [
+      { f: "gender", op: "eq", v: "female", text: "A girl student" },
+      { f: "level", op: "in", v: ["ug"], text: "In a degree or diploma course" },
+      { f: "technical", op: "eq", v: "yes", text: "In an AICTE-approved technical course" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" }
+    ],
+    notes: ["The scheme has a limited number of seats per year."],
+    docs: ["Aadhaar card", "Income certificate", "Admission letter and fee receipt", "Class 12 or diploma marksheet", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "saksham", name: "AICTE Saksham Scholarship", ministry: "AICTE",
+    rules: [
+      { f: "disability", op: "eq", v: "yes", text: "Disability of 40% or more" },
+      { f: "level", op: "in", v: ["ug"], text: "In a degree or diploma course" },
+      { f: "technical", op: "eq", v: "yes", text: "In an AICTE-approved technical course" },
+      { f: "income", op: "lte", v: 800000, text: "Family income up to ₹8 lakh a year" }
+    ],
+    notes: ["The scheme has a limited number of seats per year."],
+    docs: ["Aadhaar card", "Disability certificate", "Income certificate", "Admission letter and fee receipt", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "inspire-she", name: "INSPIRE-SHE Scholarship", ministry: "Department of Science and Technology",
+    rules: [
+      { f: "top1", op: "eq", v: "yes", text: "In the top 1% of your Class 12 board exam" },
+      { f: "science", op: "eq", v: "yes", text: "Taking a BSc or integrated MSc in a natural or basic science" },
+      { f: "level", op: "in", v: ["ug"], text: "In the first year of your degree" },
+      { f: "age", op: "between", v: [17, 22], text: "Aged 17 to 22" }
+    ],
+    notes: ["Applications go through the INSPIRE portal of the Department of Science and Technology, not NSP."],
+    steps: [
+      "Open the INSPIRE-SHE page on the Department of Science and Technology website.",
+      "Register on the INSPIRE portal and log in.",
+      "Enter your Class 12 board details and rank or percentile proof.",
+      "Upload your admission proof for the science course.",
+      "Submit the form and save the acknowledgement."
+    ],
+    docs: ["Class 12 marksheet", "Board rank or percentile proof", "Admission letter for the science course", "Aadhaar card", "Bank passbook"],
+    link: "https://online-inspire.gov.in"
+  },
+  {
+    id: "single-girl", name: "Indira Gandhi Scholarship for Single Girl Child", ministry: "University Grants Commission",
+    rules: [
+      { f: "gender", op: "eq", v: "female", text: "A girl student" },
+      { f: "singleGirl", op: "eq", v: "yes", text: "The only girl child of your parents" },
+      { f: "level", op: "in", v: ["pg"], text: "In the first year of a regular postgraduate course" },
+      { f: "age", op: "lte", v: 30, text: "Aged 30 or below" }
+    ],
+    notes: ["The scholarship is for a two-year postgraduate course."],
+    docs: ["Aadhaar card", "Single girl child declaration or certificate", "Degree marksheets", "Admission letter", "Bank passbook"],
+    link: NSP
+  },
+  {
+    id: "csis", name: "Central Sector Interest Subsidy (CSIS)", ministry: "Department of Higher Education",
+    rules: [
+      { f: "level", op: "in", v: ["ug", "pg"], text: "In a degree or postgraduate course in India" },
+      { f: "technical", op: "eq", v: "yes", text: "The course is professional or technical" },
+      { f: "income", op: "lte", v: 450000, text: "Family income up to ₹4.5 lakh a year" }
+    ],
+    notes: ["This is not a scholarship. It pays the interest on an education loan during your course and one year after.", "You must take the loan from a bank first."],
+    steps: [
+      "Apply for an education loan at a bank under the central scheme.",
+      "Give the bank your income certificate and admission proof.",
+      "The bank claims the interest subsidy for you through the Vidya Lakshmi portal.",
+      "Keep your loan account and course records up to date."
+    ],
+    docs: ["Aadhaar card", "Income certificate", "Admission letter", "Loan sanction letter", "Bank account details"],
+    link: "https://www.vidyalakshmi.co.in"
+  },
+  {
+    id: "vidyalaxmi", name: "PM Vidyalaxmi Education Loan Scheme", ministry: "Department of Higher Education",
+    rules: [
+      { f: "level", op: "in", v: ["ug", "pg"], text: "Admitted to a degree or postgraduate course" }
+    ],
+    notes: ["This is a loan scheme, not a scholarship.", "Admission must be in one of the quality higher education institutions notified under the scheme.", "Families with income up to ₹8 lakh a year may get interest support. Read the current notice for the exact limit."],
+    steps: [
+      "Check that your institution is on the notified list.",
+      "Open the PM Vidyalaxmi portal and register with your mobile number.",
+      "Fill in the common education loan application and upload your documents.",
+      "Choose the banks you want to apply to and submit.",
+      "Track the loan status on the portal."
+    ],
+    docs: ["Aadhaar card", "Admission letter", "Fee structure of the course", "Class 12 or degree marksheets", "Income proof of the family"],
+    link: "https://pmvidyalaxmi.co.in"
+  }
+];
+
+const DEFAULTS = {
+  category: "", minority: "no", level: "", gender: "", income: "", marks: "", pct80: "", technical: "", govt: "",
+  disability: "no", background: "none", domicile: "no", age: "", science: "no", top1: "no", singleGirl: "no", abroad: "no"
+};
+const EXAMPLE = { category: "OBC", level: "ug", gender: "female", income: "220000", marks: "72", pct80: "no", technical: "yes", age: "19" };
+const FIELDS = Object.keys(DEFAULTS);
+const NUMERIC = ["income", "marks", "age"];
+const $ = (id) => document.getElementById(id);
+
+function readProfile() {
+  const p = {};
+  FIELDS.forEach((f) => {
+    const raw = $(f).value;
+    p[f] = NUMERIC.indexOf(f) !== -1 ? (raw === "" ? "" : Number(raw)) : raw;
+  });
+  return p;
+}
+
+function resolve(v, p) {
+  if (v && typeof v === "object" && !Array.isArray(v)) return v[p.category] !== undefined ? v[p.category] : v.default;
+  return v;
+}
+
+function checkRule(r, p) {
+  const a = p[r.f];
+  if (a === "" || a === undefined || a === null || Number.isNaN(a)) return "unknown";
+  const v = resolve(r.v, p);
+  let ok = false;
+  if (r.op === "eq") ok = a === v;
+  else if (r.op === "in") ok = v.indexOf(a) !== -1;
+  else if (r.op === "lte") ok = a <= v;
+  else if (r.op === "gte") ok = a >= v;
+  else if (r.op === "between") ok = a >= v[0] && a <= v[1];
+  return ok ? "pass" : "fail";
+}
+
+function evaluate(s, p) {
+  const rules = s.rules.map((r) => ({ text: r.text, state: checkRule(r, p) }));
+  const fails = rules.filter((r) => r.state === "fail").length;
+  const unknowns = rules.filter((r) => r.state === "unknown").length;
+  return { rules, status: fails ? "no" : unknowns ? "maybe" : "yes" };
+}
+
+const STATE_LABEL = { pass: "Met", fail: "Not met", unknown: "Check" };
+const BADGE_LABEL = { yes: "Likely eligible", maybe: "Check details", no: "Not eligible" };
+
+function levelsOf(s) {
+  const r = s.rules.find((x) => x.f === "level");
+  return r ? r.v : [];
+}
+
+function card(s, res, open) {
+  const lv = levelsOf(s);
+  const levels = lv.length ? lv.map((l) => LEVELS[l]).join(", ") : "Higher education";
+  const rules = s.rules.map((r, i) => {
+    const state = res ? res.rules[i].state : "";
+    return '<li class="' + state + '">' + (res ? '<span class="st">' + STATE_LABEL[state] + "</span>" : "") + "<span>" + r.text + "</span></li>";
+  }).join("");
+  const steps = (s.steps || NSP_STEPS).map((t) => "<li>" + t + "</li>").join("");
+  const docs = s.docs.map((t) => "<li>" + t + "</li>").join("");
+  const notes = s.notes.length ? '<ul class="notes">' + s.notes.map((n) => "<li>" + n + "</li>").join("") + "</ul>" : "";
+  return '<details class="card" id="s-' + s.id + '"' + (open ? " open" : "") + ">" +
+    '<summary><div class="sum-main"><h3>' + s.name + '</h3><p class="meta">' + s.ministry + " · " + levels + "</p></div>" +
+    (res ? '<span class="badge ' + res.status + '">' + BADGE_LABEL[res.status] + "</span>" : "") + "</summary>" +
+    '<div class="body"><div><h4>Eligibility</h4><ul class="rules">' + rules + "</ul></div>" + notes +
+    "<div><h4>How to apply</h4><ol>" + steps + "</ol></div>" +
+    "<div><h4>Documents to keep ready</h4><ul>" + docs + "</ul></div>" +
+    '<div><a class="btn" href="' + s.link + '" rel="noopener">Open the official site</a></div></div></details>';
+}
+
+function renderResults() {
+  const p = readProfile();
+  const out = SCHEMES.map((s) => ({ s, res: evaluate(s, p) }));
+  const g = { yes: [], maybe: [], no: [] };
+  out.forEach((o) => g[o.res.status].push(o));
+  let h = '<div class="summary"><h2>Your results</h2>' +
+    '<span class="pill yes">' + g.yes.length + " likely eligible</span>" +
+    '<span class="pill maybe">' + g.maybe.length + " to check</span>" +
+    '<span class="pill no">' + g.no.length + " not eligible</span></div>";
+  if (g.yes.length) h += '<h3 class="group">Likely eligible</h3><div class="stack">' + g.yes.map((o) => card(o.s, o.res, false)).join("") + "</div>";
+  if (g.maybe.length) h += '<h3 class="group">Answer more questions or check the notice</h3><div class="stack">' + g.maybe.map((o) => card(o.s, o.res, false)).join("") + "</div>";
+  if (g.no.length) h += '<details class="fold"><summary>Not eligible (' + g.no.length + ")</summary><div class=\"stack\">" + g.no.map((o) => card(o.s, o.res, false)).join("") + "</div></details>";
+  $("results").innerHTML = h;
+}
+
+function renderList() {
+  const q = $("qtext").value.trim().toLowerCase();
+  const lv = $("lvl").value;
+  const items = SCHEMES.filter((s) => {
+    const hay = (s.name + " " + s.ministry + " " + s.notes.join(" ")).toLowerCase();
+    return (!q || hay.indexOf(q) !== -1) && (!lv || levelsOf(s).indexOf(lv) !== -1);
+  });
+  $("list").innerHTML = items.length ? items.map((s) => card(s, null, false)).join("") : '<p class="notes">No scholarship matches. Try a different word or level.</p>';
+}
+
+function show() {
+  const h = location.hash === "#check" ? "check" : "schemes";
+  window.scrollTo(0, 0);
+  $("view-check").hidden = h !== "check";
+  $("view-schemes").hidden = h !== "schemes";
+  $("nav-check").setAttribute("aria-current", h === "check" ? "page" : "false");
+  $("nav-schemes").setAttribute("aria-current", h === "schemes" ? "page" : "false");
+}
+
+function fill(values) {
+  FIELDS.forEach((f) => { $(f).value = values[f] !== undefined ? values[f] : DEFAULTS[f]; });
+}
+
+$("check-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("example-note").hidden = true;
+  renderResults();
+  $("results").scrollIntoView({ block: "start" });
+});
+$("clear").addEventListener("click", () => {
+  fill({});
+  $("example-note").hidden = true;
+  $("results").innerHTML = "";
+});
+$("qtext").addEventListener("input", renderList);
+$("lvl").addEventListener("change", renderList);
+window.addEventListener("hashchange", show);
+
+fill(EXAMPLE);
+renderResults();
+renderList();
+show();
+</script>
